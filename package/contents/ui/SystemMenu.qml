@@ -19,15 +19,18 @@ PlasmaCore.Dialog {
     property int edge: PlasmaCore.Types.TopEdge
     property double closedAt: 0
     property int submenuIndex: -1
+    property bool parked: false
 
     type: PlasmaCore.Dialog.AppletPopup
     flags: Qt.WindowStaysOnTopHint
     location: PlasmaCore.Types.Floating
     hideOnWindowDeactivate: true
+    backgroundHints: parked ? PlasmaCore.Dialog.NoBackground : PlasmaCore.Dialog.StandardBackground
 
     function open() {
         list.currentIndex = -1
         submenuIndex = -1
+        parked = false
         place()
         visible = true
         requestActivate()
@@ -38,11 +41,19 @@ PlasmaCore.Dialog {
         visible = false
     }
 
+    // Invisible and inert, but still holding focus.
+    function park() {
+        if (visible) {
+            submenuIndex = -1
+            parked = true
+        }
+    }
+
     function clamp(value, low, high) {
         return Math.max(low, Math.min(value, high))
     }
     function place() {
-        if (!button) {
+        if (!button || parked) {
             return
         }
         const pos = button.mapToGlobal(0, 0)
@@ -92,6 +103,9 @@ PlasmaCore.Dialog {
             closedAt = Date.now()
         }
     }
+    // Getting focus back while parked means the other menu is gone, even if the
+    // Global Menu still claims to have one open.
+    onActiveChanged: if (active && parked) close()
     onWidthChanged: if (visible) place()
     onHeightChanged: if (visible) place()
 
@@ -127,6 +141,8 @@ PlasmaCore.Dialog {
         width: implicitWidth
         height: implicitHeight
         focus: true
+        opacity: menu.parked ? 0 : 1
+        enabled: !menu.parked
         entries: menu.entries
         onHovered: index => {
             currentIndex = index

@@ -10,6 +10,7 @@ import org.kde.kirigami as Kirigami
 import org.kde.kcmutils as KCM
 import org.kde.plasma.private.kicker as Kicker
 import org.kde.plasma.private.sessions as Sessions
+import org.kde.taskmanager as TaskManager
 
 PlasmoidItem {
     id: root
@@ -93,8 +94,46 @@ PlasmoidItem {
 
     function openMenu() {
         root.expanded = false
+        // Look this up now: once the menu has focus, no app is active.
+        root.activeApp = findActiveApp()
         menu.entries = menuEntries()
         openTimer.restart()
+    }
+
+    // The app in front when the menu was opened: { pid, name, icon } or null.
+    property var activeApp: null
+
+    TaskManager.TasksModel {
+        id: tasks
+        groupMode: TaskManager.TasksModel.GroupDisabled
+    }
+    function findActiveApp() {
+        const roles = TaskManager.AbstractTasksModel
+        const index = tasks.activeTask
+        if (!index.valid || !tasks.data(index, roles.IsWindow)) {
+            return null
+        }
+        const pid = tasks.data(index, roles.AppPid)
+        const name = tasks.data(index, roles.AppName) || tasks.data(index, Qt.DisplayRole)
+        // Plasma's own windows, such as widget settings, aren't apps to kill.
+        if (!(pid > 1) || !name || tasks.data(index, roles.AppId) === "org.kde.plasmashell") {
+            return null
+        }
+        return { pid: pid, name: name, icon: tasks.data(index, Qt.DecorationRole) }
+    }
+
+    // Only one menu at a time: when a Global Menu in the same panel opens one
+    // of its menus, ours disappears. It may only close once the other one has:
+    // closing hands focus back to the app, and KWin then cancels open menus.
+    readonly property var globalMenu: Plasmoid.containment.applets.find(applet => applet.pluginName === "org.kde.plasma.appmenu") ?? null
+    readonly property bool globalMenuOpen: (globalMenu?.currentIndex ?? -1) >= 0
+    onGlobalMenuOpenChanged: {
+        if (globalMenuOpen) {
+            openTimer.stop()
+            menu.park()
+        } else if (menu.parked) {
+            menu.close()
+        }
     }
 
     // These models drop entries that aren't installed, so row 0 of the
@@ -150,7 +189,10 @@ PlasmoidItem {
             ], [
                 recent.length > 0 && { text: i18n("Recent Apps"), submenu: recent }
             ], [
-                config.showForceQuit && { text: i18n("Force Quit…"), run: () => forceQuitTimer.restart() }
+                config.showForceQuit && {
+                    text: root.activeApp ? i18n("Force Quit %1…", root.activeApp.name) : i18n("Force Quit…"),
+                    run: () => forceQuitTimer.restart()
+                }
             ], [
                 session.canSuspend && { text: i18n("Sleep"), run: () => session.suspend() },
                 session.canReboot && { text: i18n("Restart…"), run: () => session.requestReboot() },
@@ -209,6 +251,7 @@ PlasmoidItem {
 
     fullRepresentation: ForceQuit {
         active: root.expanded
+        activeApp: root.activeApp
         onDone: root.expanded = false
     }
 }

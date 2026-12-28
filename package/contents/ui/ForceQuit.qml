@@ -15,14 +15,18 @@ ColumnLayout {
     id: page
 
     property bool active: false
+    // The app to confirm quitting. Without one, all open apps are listed.
+    property var activeApp: null
+    property var target: null
     property int selectedPid: 0
     property var apps: []
     signal done()
 
     Layout.minimumWidth: Kirigami.Units.gridUnit * 18
-    Layout.minimumHeight: Kirigami.Units.gridUnit * 16
+    Layout.minimumHeight: target ? implicitHeight : Kirigami.Units.gridUnit * 16
     Layout.preferredWidth: Kirigami.Units.gridUnit * 20
-    Layout.preferredHeight: Kirigami.Units.gridUnit * 20
+    Layout.preferredHeight: target ? implicitHeight : Kirigami.Units.gridUnit * 20
+    Layout.maximumHeight: target ? implicitHeight : Number.POSITIVE_INFINITY
     spacing: Kirigami.Units.smallSpacing
 
     // One entry per process: apps with several windows are listed once.
@@ -59,11 +63,19 @@ ColumnLayout {
         }
     }
 
-    onActiveChanged: {
-        selectedPid = 0
+    function reset() {
+        target = active ? activeApp : null
+        selectedPid = target?.pid ?? 0
         refresh()
+        if (target && selectedPid === 0) {
+            target = null       // it has exited in the meantime
+        }
+        if (target) {
+            cancelButton.forceActiveFocus()
+        }
     }
-    Component.onCompleted: refresh()
+    onActiveChanged: reset()
+    Component.onCompleted: reset()
 
     TaskManager.TasksModel {
         id: tasks
@@ -77,19 +89,34 @@ ColumnLayout {
         onNewData: source => disconnectSource(source)
     }
 
-    PlasmaExtras.Heading {
+    RowLayout {
         Layout.fillWidth: true
-        level: 3
-        text: i18n("Force Quit Applications")
+        spacing: Kirigami.Units.largeSpacing
+
+        Kirigami.Icon {
+            visible: page.target !== null
+            Layout.preferredWidth: Kirigami.Units.iconSizes.medium
+            Layout.preferredHeight: Kirigami.Units.iconSizes.medium
+            source: page.target?.icon ?? ""
+        }
+        PlasmaExtras.Heading {
+            Layout.fillWidth: true
+            level: 3
+            textFormat: Text.PlainText
+            elide: Text.ElideRight
+            text: page.target ? i18n("Force quit %1?", page.target.name) : i18n("Force Quit Applications")
+        }
     }
     PlasmaComponents3.Label {
         Layout.fillWidth: true
         wrapMode: Text.Wrap
         opacity: 0.75
-        text: i18n("Use this if an app isn't responding. Unsaved changes will be lost.")
+        text: page.target ? i18n("Unsaved changes will be lost.")
+            : i18n("Use this if an app isn't responding. Unsaved changes will be lost.")
     }
 
     PlasmaComponents3.ScrollView {
+        visible: page.target === null
         Layout.fillWidth: true
         Layout.fillHeight: true
 
@@ -135,6 +162,15 @@ ColumnLayout {
         Layout.fillWidth: true
 
         PlasmaComponents3.Button {
+            visible: page.target !== null
+            text: i18n("Other Apps…")
+            onClicked: {
+                page.target = null
+                page.selectedPid = 0
+            }
+        }
+        PlasmaComponents3.Button {
+            visible: page.target === null
             text: i18n("Pick a Window…")
             icon.name: "crosshairs"
             onClicked: {
@@ -145,9 +181,25 @@ ColumnLayout {
         }
         Item { Layout.fillWidth: true }
         PlasmaComponents3.Button {
+            id: cancelButton
+            visible: page.target !== null
+            text: i18n("Cancel")
+            onClicked: page.done()
+            Keys.onReturnPressed: clicked()
+            Keys.onEnterPressed: clicked()
+        }
+        PlasmaComponents3.Button {
             text: i18n("Force Quit")
             enabled: page.selectedPid > 0
-            onClicked: page.forceQuit()
+            onClicked: {
+                const single = page.target !== null
+                page.forceQuit()
+                if (single) {
+                    page.done()
+                }
+            }
+            Keys.onReturnPressed: clicked()
+            Keys.onEnterPressed: clicked()
         }
     }
 }
