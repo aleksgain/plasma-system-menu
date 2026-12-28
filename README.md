@@ -12,8 +12,9 @@ Force Quit, Sleep, Restart, Shut Down, Lock Screen and Log Out.
   menu text in the widget settings
 - Automatic or fixed panel icon size
 - Opens right under its icon, even over a dock, where KWin pushes normal menus aside
-- Force Quit offers the app you were just using, or pick another from a list or by
-  clicking its window
+- Force Quit the app you were just using, after a confirmation. **Other Apps…**
+  lists everything that's open, and from there **Pick a Window…** lets you click
+  the window to kill
 - Power options your system doesn't support are hidden
 
 ## Install
