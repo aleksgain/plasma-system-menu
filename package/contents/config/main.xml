@@ -1,0 +1,36 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0 http://www.kde.org/standards/kcfg/1.0/kcfg.xsd">
+  <kcfgfile name=""/>
+  <group name="General">
+    <entry name="icon" type="String">
+      <label>Icon shown in the panel</label>
+      <default>start-here-kde-symbolic</default>
+    </entry>
+    <entry name="iconSize" type="Int">
+      <label>Panel icon size in pixels; 0 fits the panel automatically</label>
+      <default>0</default>
+    </entry>
+    <entry name="storeApp" type="String">
+      <label>Package manager as applications:name.desktop; empty detects one, "none" hides the entry</label>
+      <default></default>
+    </entry>
+    <entry name="storeLabel" type="String">
+      <label>Menu text for the package manager; empty uses "Package Manager…"</label>
+      <default></default>
+    </entry>
+    <entry name="showRecent" type="Bool">
+      <label>Show the Recent Apps submenu</label>
+      <default>true</default>
+    </entry>
+    <entry name="recentCount" type="Int">
+      <label>Number of recent apps to show</label>
+      <default>10</default>
+    </entry>
+    <entry name="showForceQuit" type="Bool">
+      <label>Show the Force Quit entry</label>
+      <default>true</default>
+    </entry>
+  </group>
+</kcfg>

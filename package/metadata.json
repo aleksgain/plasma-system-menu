@@ -1,0 +1,21 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "aleksgain"
+            }
+        ],
+        "BugReportUrl": "https://github.com/aleksgain/plasma-system-menu/issues",
+        "Category": "System Information",
+        "Description": "A small macOS-style system menu: settings, package manager, recent apps, force quit and power options",
+        "EnabledByDefault": true,
+        "Icon": "start-here-kde",
+        "Id": "com.github.aleksgain.systemmenu",
+        "License": "GPL-2.0+",
+        "Name": "System Menu",
+        "Version": "1.0.0",
+        "Website": "https://github.com/aleksgain/plasma-system-menu"
+    },
+    "KPackageStructure": "Plasma/Applet",
+    "X-Plasma-API-Minimum-Version": "6.0"
+}
