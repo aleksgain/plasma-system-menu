@@ -20,8 +20,67 @@ PlasmoidItem {
     Plasmoid.icon: Plasmoid.configuration.icon
     toolTipMainText: i18n("System Menu")
     toolTipSubText: ""
-    // Keeps an auto-hiding panel on screen while the menu is open.
-    Plasmoid.status: menu.visible ? PlasmaCore.Types.AcceptingInputStatus : PlasmaCore.Types.ActiveStatus
+    // The menu takes focus, which leaves no active app. The Global Menu would
+    // go blank, but it ignores focus changes while the panel accepts input.
+    // Hold that status only until the menu has its focus: any longer, and the
+    // Global Menu would also miss a switch to another app. After that,
+    // NeedsAttention keeps an auto-hiding panel on screen.
+    readonly property bool takingFocus: openTimer.running || (menu.visible && !focusSettled)
+    property bool focusSettled: false
+    // Plasma sets the status itself when the Force Quit pop-up opens. That would
+    // break a plain "Plasmoid.status: …" binding for good, hence the Binding.
+    Binding {
+        target: Plasmoid
+        property: "status"
+        when: !root.expanded
+        value: root.takingFocus ? PlasmaCore.Types.AcceptingInputStatus
+            : menu.visible ? PlasmaCore.Types.NeedsAttentionStatus
+            : PlasmaCore.Types.ActiveStatus
+        restoreMode: Binding.RestoreNone
+    }
+    // Accepting input lets the panel itself take focus. Give it a moment to do
+    // so before the menu opens, or it may take the focus from the menu.
+    Timer {
+        id: openTimer
+        interval: 50
+        onTriggered: menu.open()
+    }
+    // Closing the menu gives focus back to the previous app, which would
+    // close the Force Quit pop-up if it were already open.
+    Timer {
+        id: forceQuitTimer
+        interval: 200
+        onTriggered: root.expanded = true
+    }
+    Timer {
+        id: focusTimer
+        interval: 150
+        onTriggered: root.focusSettled = true
+    }
+    Connections {
+        target: menu
+        function onActiveChanged() {
+            if (menu.active) {
+                focusTimer.restart()
+            }
+        }
+        function onVisibleChanged() {
+            if (!menu.visible) {
+                focusTimer.stop()
+                root.focusSettled = false
+            }
+        }
+    }
+    // The panel drops the status by itself as soon as focus moves from it to
+    // the menu, which can be too early. Put it straight back.
+    Connections {
+        target: Plasmoid.containment
+        function onStatusChanged() {
+            if (root.takingFocus && Plasmoid.containment.status !== PlasmaCore.Types.AcceptingInputStatus) {
+                Plasmoid.containment.status = PlasmaCore.Types.AcceptingInputStatus
+            }
+        }
+    }
 
     // The panel button opens the menu. The widget's pop-up is only used for
     // the Force Quit list, so the keyboard shortcut must not toggle it.
@@ -35,7 +94,7 @@ PlasmoidItem {
     function openMenu() {
         root.expanded = false
         menu.entries = menuEntries()
-        menu.open()
+        openTimer.restart()
     }
 
     // These models drop entries that aren't installed, so row 0 of the
@@ -91,7 +150,7 @@ PlasmoidItem {
             ], [
                 recent.length > 0 && { text: i18n("Recent Apps"), submenu: recent }
             ], [
-                config.showForceQuit && { text: i18n("Force Quit…"), run: () => { root.expanded = true } }
+                config.showForceQuit && { text: i18n("Force Quit…"), run: () => forceQuitTimer.restart() }
             ], [
                 session.canSuspend && { text: i18n("Sleep"), run: () => session.suspend() },
                 session.canReboot && { text: i18n("Restart…"), run: () => session.requestReboot() },

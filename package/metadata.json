@@ -13,7 +13,7 @@
         "Id": "com.github.aleksgain.systemmenu",
         "License": "GPL-2.0+",
         "Name": "System Menu",
-        "Version": "1.0.0",
+        "Version": "1.0.1",
         "Website": "https://github.com/aleksgain/plasma-system-menu"
     },
     "KPackageStructure": "Plasma/Applet",

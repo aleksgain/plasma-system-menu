@@ -31,6 +31,7 @@ PlasmaCore.Dialog {
         place()
         visible = true
         requestActivate()
+        activateTimer.restart()
     }
     function close() {
         submenuIndex = -1
@@ -104,6 +105,12 @@ PlasmaCore.Dialog {
         } else {
             submenu.visible = false
         }
+    }
+
+    // Without focus, Esc and clicking elsewhere wouldn't close the menu.
+    property Timer activateTimer: Timer {
+        interval: 150
+        onTriggered: if (menu.visible && !menu.active) menu.requestActivate()
     }
 
     // A short delay lets the pointer cut across other rows into the submenu.
