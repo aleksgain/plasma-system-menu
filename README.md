@@ -1,5 +1,7 @@
 # System Menu
 
+[![KDE Store](https://img.shields.io/badge/KDE%20Store-System%20Menu-1d99f3?logo=kde&logoColor=white)](https://store.kde.org/p/2385615/)
+
 A small macOS-style system menu for the KDE Plasma 6 panel: a plain text menu
 with About This System, System Settings, your package manager, Recent Apps,
 Force Quit, Sleep, Restart, Shut Down, Lock Screen and Log Out.
@@ -14,6 +16,10 @@ Force Quit, Sleep, Restart, Shut Down, Lock Screen and Log Out.
 - Power options your system doesn't support are hidden
 
 ## Install
+
+From the [KDE Store](https://store.kde.org/p/2385615/): right-click your panel → **Add Widgets…** → **Get New Widgets…** → **Download New Plasma Widgets…** → search for **System Menu**.
+
+From source:
 
 ```sh
 git clone https://github.com/aleksgain/plasma-system-menu.git
@@ -31,7 +37,8 @@ Bump `Version` in `package/metadata.json` and push to `main`. The
 [Release workflow](.github/workflows/release.yml) then tags the commit, builds
 the `.plasmoid` and publishes it on the
 [Releases page](https://github.com/aleksgain/plasma-system-menu/releases).
-Then upload the new file to the KDE Store by hand; it has no upload API.
+Then upload the new file on the [KDE Store page](https://store.kde.org/p/2385615/) by hand; the store has
+no upload API.
 
 To build locally: `./build.sh` writes `dist/system-menu-<version>.plasmoid`.
 

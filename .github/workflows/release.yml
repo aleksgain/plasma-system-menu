@@ -62,4 +62,4 @@ jobs:
             --target "$GITHUB_SHA" \
             --title "System Menu $VERSION" \
             --generate-notes \
-            --notes "Download the .plasmoid below and run \`kpackagetool6 -t Plasma/Applet -i <file>\` (use \`-u\` to update)."
+            --notes "Install from the [KDE Store](https://store.kde.org/p/2385615/), or download the .plasmoid below and run \`kpackagetool6 -t Plasma/Applet -i <file>\` (use \`-u\` to update)."
